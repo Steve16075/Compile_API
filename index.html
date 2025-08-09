@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Code Compiler</title>
+<style>
+  body {
+    font-family: monospace, monospace;
+    margin: 0; padding: 20px;
+    background: #282c34;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+  .container {
+    width: 90%;
+    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  textarea {
+    width: 100%;
+    height: 300px;
+    background: #1e1e1e;
+    border: none;
+    color: white;
+    font-family: monospace;
+    font-size: 1rem;
+    padding: 10px;
+    resize: vertical;
+    border-radius: 5px;
+  }
+  select, button {
+    font-size: 1rem;
+    padding: 8px 12px;
+    border-radius: 5px;
+    border: none;
+  }
+  select {
+    width: 150px;
+  }
+  button {
+    background: #61dafb;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  button:hover:not(:disabled) {
+    background: #21a1f1;
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .output-console {
+    background: #1e1e1e;
+    padding: 10px;
+    min-height: 120px;
+    border-radius: 5px;
+    white-space: pre-wrap;
+    overflow-y: auto;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <select id="languageSelect" aria-label="Select programming language">
+      <option value="0">Python</option>
+      <option value="4">JavaScript</option>
+      <option value="7">C</option>
+      <option value="77">C++</option>
+      <option value="8">Java</option>
+    </select>
+    <button id="compileBtn">Compile</button>
+  </div>
+  <textarea id="codeEditor" placeholder="Write your code here..."></textarea>
+  <div>
+    <h3>Output:</h3>
+    <div class="output-console" id="outputConsole"></div>
+  </div>
+</div>
+
+<script>
+  const compileBtn = document.getElementById('compileBtn');
+  const codeEditor = document.getElementById('codeEditor');
+  const languageSelect = document.getElementById('languageSelect');
+  const outputConsole = document.getElementById('outputConsole');
+
+  compileBtn.addEventListener('click', () => {
+    const code = codeEditor.value.trim();
+    const langId = languageSelect.value;
+
+    outputConsole.textContent = "Compiling... Please wait.";
+    compileBtn.disabled = true;
+
+    if (!code) {
+      outputConsole.textContent = "Please enter some code to compile.";
+      compileBtn.disabled = false;
+      return;
+    }
+
+    const data = { code: code, langId: langId };
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "https://codequotient.com/api/executeCode", true);
+    xhr.setRequestHeader("Content-Type", "application/json");
+
+    xhr.onload = function() {
+      compileBtn.disabled = false;
+      if (xhr.status === 200) {
+        try {
+          const response = JSON.parse(xhr.responseText);
+          // Display output or error
+          outputConsole.textContent = response.output || response.error || "No output returned.";
+        } catch (e) {
+          outputConsole.textContent = "Error parsing response.";
+        }
+      } else {
+        outputConsole.textContent = "Error: " + xhr.statusText;
+      }
+    };
+
+    xhr.onerror = function() {
+      compileBtn.disabled = false;
+      outputConsole.textContent = "Network error. Please try again.";
+    };
+
+    xhr.send(JSON.stringify(data));
+  });
+</script>
+
+</body>
+</html>
